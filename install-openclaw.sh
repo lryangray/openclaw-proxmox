@@ -812,6 +812,46 @@ phase_summary() {
     echo -e "${GREEN}║${NC}                                                                ${GREEN}║${NC}"
     echo -e "${GREEN}╚════════════════════════════════════════════════════════════════╝${NC}"
     echo ""
+
+    # Write the same info to Proxmox container notes (visible in PVE web UI)
+    info "Writing container notes to Proxmox..."
+    local install_date
+    install_date=$(date '+%Y-%m-%d %H:%M')
+    local notes
+    notes=$(cat <<EOF
+# OpenClaw (CT ${CTID})
+Installed: ${install_date}
+
+## Connection
+- **IP:** ${LXC_IP}
+- **Telegram Bot:** @${BOT_USERNAME}
+
+## Models
+- **Primary:** github-copilot/gpt-4o
+- **Fallback:** github-copilot/gpt-4o (bootstrap)
+- **Azure:** ${azure_info}
+
+## Quick Reference
+\`\`\`
+pct enter ${CTID}
+openclaw gateway status
+openclaw doctor
+openclaw models list
+journalctl -u litellm-proxy -f
+\`\`\`
+
+## Config Files
+- /root/.openclaw/openclaw.json
+- /opt/litellm/litellm_config.yaml
+- /opt/litellm/.env
+
+## Services
+- openclaw-gateway (managed by openclaw daemon)
+- litellm-proxy.service (systemd)
+EOF
+)
+    pct set "$CTID" --description "$notes"
+    ok "Container notes written (visible in Proxmox web UI)."
 }
 
 #---------------------------------------
